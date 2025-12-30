@@ -30,6 +30,7 @@ import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCH
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED;
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_WORKSPACE_LONGPRESS;
 
+import android.content.Context;
 import android.graphics.PointF;
 import android.graphics.Rect;
 import android.net.Uri;
@@ -49,7 +50,9 @@ import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.CellLayout;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.Workspace;
+import com.android.launcher3.util.VibratorWrapper;
 import com.android.launcher3.dragndrop.DragLayer;
 import com.android.launcher3.logger.LauncherAtom;
 import com.android.launcher3.selection.BoxSelectionHelper;
@@ -268,5 +271,16 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
             return true;
         }
         return false;
+    }
+
+    @Override
+    public boolean onDoubleTap(MotionEvent event) {
+        Context context = mWorkspace.getContext();
+        if (LauncherPrefs.SLEEP_GESTURE.get(context)) {
+            if (LauncherPrefs.SLEEP_GESTURE_HAPTIC.get(context))
+                VibratorWrapper.INSTANCE.get(context).vibrate(VibratorWrapper.EFFECT_CLICK);
+            mPowerManager.goToSleep(event.getEventTime());
+        }
+        return true;
     }
 }
