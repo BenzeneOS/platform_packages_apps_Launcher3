@@ -115,6 +115,18 @@ data class DeviceProfile(
     val panelCount: Int
         get() = deviceProperties.panelCount
 
+    fun getHotseatBarSizePx(context: Context): Int =
+        hotseatProfile.barSizePx + getHomeBottomSearchReservedHeight(context)
+
+    fun getHomeBottomSearchReservedHeight(context: Context): Int {
+        if (isVerticalBarLayout || !LauncherPrefs.HOME_BOTTOM_SEARCH.get(context)) {
+            return 0
+        }
+        val res = context.resources
+        return res.getDimensionPixelSize(R.dimen.all_apps_search_bar_field_height) +
+            res.getDimensionPixelSize(R.dimen.all_apps_search_bar_bottom_padding)
+    }
+
     /**
      * Gets the space in px from the bottom of last item in the vertical-bar hotseat to the bottom
      * of the screen.
